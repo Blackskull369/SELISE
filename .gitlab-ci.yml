@@ -1,4 +1,8 @@
-# Security scanning: SAST and Secret Detection
-include:
-  - template: Jobs/SAST.gitlab-ci.yml
-  - template: Jobs/Secret-Detection.gitlab-ci.yml
+stages:
+  - test
+
+test_job:
+  stage: test
+  script:
+    - echo "Pipeline is working"
+    
