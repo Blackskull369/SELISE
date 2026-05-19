@@ -16,11 +16,11 @@ export const SignUpPage = () => {
     defaultValues: { firstName: '', lastName: '', email: '', password: '' },
   });
 
-  const onSubmit = (values: SignUpValues) => {
-    signUp.mutate(values, {
-      onSuccess: () => navigate('/'),
-    });
-  };
+ const onSubmit = (values: SignUpValues) => {
+  signUp.mutate(values, {
+    onSuccess: () => navigate('/login'),
+  });
+};
 
   return (
     <>
