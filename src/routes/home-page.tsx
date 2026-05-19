@@ -1,4 +1,3 @@
-import React from 'react';
 import img3 from '../img3.jpg';
 import img4 from '../img4.png';
 import { useNavigate } from 'react-router-dom';
