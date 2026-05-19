@@ -1,26 +1,12 @@
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
 import { useSignInWithPassword } from '@/features/auth/api/use-sign-in-with-password';
 import { useSignInWithGoogle } from '@/features/auth/api/use-sign-in-with-google';
 import { signInSchema, type SignInValues } from '@/features/auth/schemas/sign-in-schema';
-
-type LoginMode = 'user' | 'admin';
+import gmcBg from '@/assets/concept.png';
 
 export const LoginPage = () => {
-  const [mode, setMode] = useState<LoginMode>('user');
   const navigate = useNavigate();
   const signIn = useSignInWithPassword();
   const signInWithGoogle = useSignInWithGoogle();
@@ -32,125 +18,238 @@ export const LoginPage = () => {
 
   const onSubmit = (values: SignInValues) => {
     signIn.mutate(values, {
-      onSuccess: () => navigate(mode === 'admin' ? '/admin/dashboard' : '/'),
+      onSuccess: () => navigate('/'),
     });
   };
 
   return (
-    <div className="mx-auto max-w-md px-6 py-16">
-      <div className="mb-6 flex rounded-lg border p-1">
-        <button
-          type="button"
-          onClick={() => setMode('user')}
-          className={`flex-1 rounded-md py-2 text-sm font-medium transition-colors ${
-            mode === 'user'
-              ? 'bg-primary text-primary-foreground'
-              : 'text-muted-foreground hover:text-foreground'
-          }`}
-        >
-          User Login
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode('admin')}
-          className={`flex-1 rounded-md py-2 text-sm font-medium transition-colors ${
-            mode === 'admin'
-              ? 'bg-primary text-primary-foreground'
-              : 'text-muted-foreground hover:text-foreground'
-          }`}
-        >
-          Admin Login
-        </button>
-      </div>
+    <>
+      <style>{`
+        @keyframes fadeInUp {
+          from { opacity: 0; transform: translateY(32px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shimmer {
+          0% { background-position: -200% center; }
+          100% { background-position: 200% center; }
+        }
+        @keyframes pulse-glow {
+          0%, 100% { box-shadow: 0 0 20px rgba(111,207,90,0.15), 0 8px 32px rgba(0,0,0,0.4); }
+          50% { box-shadow: 0 0 40px rgba(111,207,90,0.3), 0 8px 32px rgba(0,0,0,0.4); }
+        }
+        .login-card {
+          animation: fadeInUp 0.7s cubic-bezier(0.22,1,0.36,1) both, pulse-glow 3s ease-in-out infinite;
+        }
+        .gmc-title {
+          background: linear-gradient(90deg, #4caf50, #a8e063, #6fcf5a, #4caf50);
+          background-size: 200% auto;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          animation: shimmer 3s linear infinite;
+        }
+        .glass-input {
+          transition: border 0.2s, background 0.2s;
+        }
+        .glass-input:focus-within {
+          border: 1px solid rgba(111,207,90,0.55) !important;
+          background: rgba(255,255,255,0.13) !important;
+        }
+        .sign-in-btn {
+          transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .sign-in-btn:hover:not(:disabled) {
+          transform: translateY(-2px);
+          box-shadow: 0 10px 28px rgba(76,175,80,0.6) !important;
+        }
+        .sign-in-btn:active:not(:disabled) {
+          transform: translateY(0px);
+        }
+        .google-btn {
+          transition: background 0.2s, transform 0.15s;
+        }
+        .google-btn:hover:not(:disabled) {
+          background: rgba(50,65,55,0.9) !important;
+          transform: translateY(-1px);
+        }
+        .forgot-link:hover {
+          text-shadow: 0 0 8px rgba(111,207,90,0.6);
+        }
+      `}</style>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{mode === 'admin' ? 'Admin Sign In' : 'Sign In'}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" autoComplete="off">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input type="email" autoComplete="email" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <div className="flex items-center justify-between">
-                      <FormLabel>Password</FormLabel>
-                      <Link
-                        to="/forgot-password"
-                        className="text-muted-foreground text-xs underline"
-                      >
-                        Forgot password?
-                      </Link>
-                    </div>
-                    <FormControl>
-                      <Input type="password" autoComplete="current-password" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" className="w-full" disabled={signIn.isPending}>
-                {signIn.isPending ? 'Signing in…' : 'Sign in'}
-              </Button>
-              {signIn.isError && (
-                <p className="text-destructive text-sm">{signIn.error.message}</p>
-              )}
-            </form>
-          </Form>
+      <div
+        className="min-h-screen flex items-center justify-center px-4 relative"
+        style={{
+          backgroundImage: `url(${gmcBg})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center bottom',
+        }}
+      >
+        {/* Dark overlay */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: 'linear-gradient(to bottom, rgba(5,15,10,0.45) 0%, rgba(5,15,10,0.75) 100%)',
+          }}
+        />
 
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-card text-muted-foreground px-2">or</span>
-            </div>
+        {/* Glass card */}
+        <div
+          className="login-card relative w-full max-w-sm rounded-3xl px-8 py-10"
+          style={{
+            background: 'rgba(15, 25, 20, 0.58)',
+            backdropFilter: 'blur(24px)',
+            WebkitBackdropFilter: 'blur(24px)',
+            border: '1px solid rgba(255,255,255,0.13)',
+          }}
+        >
+          {/* Title */}
+          <div className="text-center mb-8">
+            <h1
+              className="gmc-title text-4xl font-bold mb-2"
+              style={{ fontFamily: 'Georgia, serif' }}
+            >
+              GMC-Directory
+            </h1>
+            <p className="text-sm" style={{ color: 'rgba(255,255,255,0.52)' }}>
+              Connecting Services With People
+            </p>
           </div>
 
-          <Button
+          {/* Google button */}
+          <button
             type="button"
-            variant="outline"
-            className="w-full"
             disabled={signInWithGoogle.isPending}
             onClick={() => signInWithGoogle.mutate()}
+            className="google-btn w-full flex items-center justify-center gap-3 py-3 rounded-xl text-sm font-medium mb-3 disabled:opacity-60"
+            style={{
+              background: 'rgba(28,40,34,0.78)',
+              border: '1px solid rgba(255,255,255,0.12)',
+              color: 'rgba(255,255,255,0.9)',
+            }}
           >
-            {signInWithGoogle.isPending ? 'Redirecting…' : 'Continue with Google'}
-          </Button>
-          {signInWithGoogle.isError && (
-            <p className="text-destructive text-sm">{signInWithGoogle.error.message}</p>
-          )}
+            <svg width="18" height="18" viewBox="0 0 18 18">
+              <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
+              <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/>
+              <path fill="#FBBC05" d="M3.964 10.707A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z"/>
+              <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.961L3.964 7.293C4.672 5.163 6.656 3.58 9 3.58z"/>
+            </svg>
+            {signInWithGoogle.isPending ? 'Redirecting...' : 'Continue with Google'}
+          </button>
 
-          <p className="text-muted-foreground text-center text-sm">
-            {mode === 'user' ? (
-              <>
-                Don't have an account?{' '}
-                <Link to="/signup" className="underline">
-                  Sign up
-                </Link>
-              </>
-            ) : (
-              <Link to="/" className="underline">
-                Back to home
+          {/* Divider */}
+          <div className="flex items-center gap-3 my-5">
+            <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.18)' }} />
+            <span className="text-sm" style={{ color: 'rgba(255,255,255,0.42)' }}>or</span>
+            <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.18)' }} />
+          </div>
+
+          {/* Form */}
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" autoComplete="off">
+            {/* Email */}
+            <div
+              className="glass-input rounded-xl px-4 py-3"
+              style={{
+                background: 'rgba(255,255,255,0.07)',
+                border: '1px solid rgba(255,255,255,0.11)',
+              }}
+            >
+              <p className="text-xs font-semibold mb-1" style={{ color: 'rgba(255,255,255,0.78)' }}>
+                Email
+              </p>
+              <input
+                type="email"
+                placeholder="Enter your email"
+                autoComplete="email"
+                className="w-full bg-transparent text-sm outline-none placeholder:text-gray-600"
+                style={{ color: 'rgba(255,255,255,0.78)', caretColor: '#6fcf5a' }}
+                {...form.register('email')}
+              />
+              {form.formState.errors.email && (
+                <p className="text-xs mt-1" style={{ color: '#f87171' }}>
+                  {form.formState.errors.email.message}
+                </p>
+              )}
+            </div>
+
+            {/* Password */}
+            <div
+              className="glass-input rounded-xl px-4 py-3"
+              style={{
+                background: 'rgba(255,255,255,0.07)',
+                border: '1px solid rgba(255,255,255,0.11)',
+              }}
+            >
+              <p className="text-xs font-semibold mb-1" style={{ color: 'rgba(255,255,255,0.78)' }}>
+                Password
+              </p>
+              <input
+                type="password"
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                className="w-full bg-transparent text-sm outline-none placeholder:text-gray-600"
+                style={{ color: 'rgba(255,255,255,0.78)', caretColor: '#6fcf5a' }}
+                {...form.register('password')}
+              />
+              {form.formState.errors.password && (
+                <p className="text-xs mt-1" style={{ color: '#f87171' }}>
+                  {form.formState.errors.password.message}
+                </p>
+              )}
+            </div>
+
+            {/* Remember me + Forgot password */}
+            <div className="flex items-center justify-between px-1">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" className="w-4 h-4 rounded accent-green-500" />
+                <span className="text-sm" style={{ color: 'rgba(255,255,255,0.65)' }}>
+                  Remember me
+                </span>
+              </label>
+              <Link
+                to="/forgot-password"
+                className="forgot-link text-sm font-medium transition-all"
+                style={{ color: '#6fcf5a' }}
+              >
+                Forgot Password?
               </Link>
+            </div>
+
+            {/* Sign in button */}
+            <button
+              type="submit"
+              disabled={signIn.isPending}
+              className="sign-in-btn w-full py-3 rounded-xl text-base font-bold disabled:opacity-60 mt-2"
+              style={{
+                background: 'linear-gradient(135deg, #4caf50, #2e7d32)',
+                color: '#fff',
+                boxShadow: '0 4px 16px rgba(76,175,80,0.4)',
+              }}
+            >
+              {signIn.isPending ? 'Signing in...' : 'Sign In'}
+            </button>
+
+            {signIn.isError && (
+              <p className="text-xs text-center" style={{ color: '#f87171' }}>
+                {signIn.error.message}
+              </p>
             )}
+            {signInWithGoogle.isError && (
+              <p className="text-xs text-center" style={{ color: '#f87171' }}>
+                {signInWithGoogle.error.message}
+              </p>
+            )}
+          </form>
+
+          {/* Sign up link */}
+          <p className="text-sm text-center mt-6" style={{ color: 'rgba(255,255,255,0.52)' }}>
+            Don&apos;t have an account?{' '}
+            <Link to="/signup" className="font-semibold" style={{ color: '#6fcf5a' }}>
+              Create one
+            </Link>
           </p>
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+      </div>
+    </>
   );
 };
